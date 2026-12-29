@@ -132,8 +132,8 @@ def do_mixmax(scores, target, desc):
 
     # Target/decoy score arrays must always be increasing, so invert if necessary
     if desc:
-        tgt = -1 * tgt
-        dec = -1 * dec
+        tgt = -tgt.astype(float)
+        dec = -dec.astype(float)
 
     res = mixmax(
         tgt,

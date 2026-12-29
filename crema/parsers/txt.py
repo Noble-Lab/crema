@@ -142,7 +142,7 @@ def _convert_target_col(data):
     """
     if data.dtype == bool:
         return data
-    elif data.dtype == "object":
+    elif data.dtype == object or isinstance(data.dtype, pd.StringDtype):
         targets = {
             "target": True,
             "t": True,
