@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Fixed
+- Fixed errors with NumPy 2 and pandas 3
 
 ## [0.0.10] - 2024-02-21
 - Upgraded Github action versions
