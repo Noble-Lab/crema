@@ -57,6 +57,13 @@ def tdc(scores, target, desc=True):
     """
     scores = np.array(scores)
 
+    # NumPy 2 converts any non-empty string to True, so reject strings here.
+    target = np.asarray(target)
+    if target.dtype.kind in "OSTU" and any(
+        isinstance(t, (str, bytes)) for t in target.flat
+    ):
+        raise ValueError("'target' should be boolean.")
+
     try:
         target = np.array(target, dtype=bool)
     except ValueError:
@@ -68,7 +75,7 @@ def tdc(scores, target, desc=True):
     # Unsigned integers can cause weird things to happen.
     # Convert all scores to floats to for safety.
     if np.issubdtype(scores.dtype, np.integer):
-        scores = scores.astype(np.float_)
+        scores = scores.astype(np.float64)
 
     # Sort and estimate FDR
     if desc:

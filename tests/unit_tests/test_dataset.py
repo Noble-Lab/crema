@@ -13,7 +13,7 @@ from crema import PsmDataset
 def simple_df(basic_tide_df):
     """A simple dataframe of PSMs"""
     df = basic_tide_df
-    df["target"] = df["target/decoy"].replace({"target": True, "decoy": False})
+    df["target"] = df["target/decoy"] == "target"
     return df.drop(columns="target/decoy")
 
 
