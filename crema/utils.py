@@ -29,6 +29,34 @@ def new_column(name, df):
     return new_name
 
 
+def check_columns_match(dfs, label):
+    """Check that a list of DataFrames all have the same column names.
+
+    Column order is ignored, because :py:func:`pandas.concat` aligns columns
+    by name.
+
+    Parameters
+    ----------
+    dfs : list of pandas.DataFrame
+        The DataFrames to compare.
+    label : str
+        A description of the DataFrames, used in the error message.
+
+    Raises
+    ------
+    ValueError
+        If any DataFrame has different columns from the first one.
+    """
+    for idx, df in enumerate(dfs[1:], start=2):
+        diff = set(dfs[0].columns) ^ set(df.columns)
+        if diff:
+            names = ", ".join(sorted(map(str, diff)))
+            raise ValueError(
+                f"Cannot combine {label}: collection {idx} and collection 1 "
+                f"differ in these columns: {names}"
+            )
+
+
 def create_pairing_from_file(pairing_file_name):
     """Parse a single file that explicity pairs target and decoy sequences.
 
@@ -65,7 +93,7 @@ def create_pairing_from_file(pairing_file_name):
     return dict(zip(pairing_file[target_field], pairing_file[decoy_field]))
 
 
-def parse_psms_txt(txt_file, cols, skip_line):
+def parse_psms_txt(txt_file, cols, skip_line, chunk_size=None):
     """Parse a single tab-delimited file
 
     Parameters
@@ -76,11 +104,17 @@ def parse_psms_txt(txt_file, cols, skip_line):
         The columns to parse.
     skip_line : bool
         If true, skip reading the first line.
+    chunk_size : int or None, optional
+        When set, return a :py:class:`pandas.io.parsers.TextFileReader`
+        iterator that yields ``chunk_size``-row DataFrames instead of loading
+        the whole file.  When ``None`` (default), the full DataFrame is
+        returned.
 
     Returns
     -------
-    pandas.DataFrame
-        A :py:class:`pandas.DataFrame` containing the parsed PSMs
+    pandas.DataFrame or pandas.io.parsers.TextFileReader
+        A :py:class:`pandas.DataFrame` containing the parsed PSMs, or an
+        iterator of chunks when ``chunk_size`` is set.
     """
     LOGGER.info("Reading PSMs from %s...", txt_file)
 
@@ -102,15 +136,20 @@ def parse_psms_txt(txt_file, cols, skip_line):
             header = fh.readline().rstrip("\r\n").split("\t")
         explicit_cols = [c for c in header if c in cols]
     except UnicodeDecodeError:
+        if chunk_size is not None:
+            fallback_kwargs["chunksize"] = chunk_size
         return pd.read_csv(txt_file, **fallback_kwargs)
 
+    read_kwargs = dict(
+        sep="\t",
+        skiprows=int(skip_line),
+        usecols=explicit_cols,
+    )
+    if chunk_size is not None:
+        read_kwargs["chunksize"] = chunk_size
+        return pd.read_csv(txt_file, **read_kwargs)
+
     try:
-        return pd.read_csv(
-            txt_file,
-            sep="\t",
-            skiprows=int(skip_line),
-            usecols=explicit_cols,
-            engine="pyarrow",
-        )
+        return pd.read_csv(txt_file, engine="pyarrow", **read_kwargs)
     except (ImportError, KeyError, ValueError):
         return pd.read_csv(txt_file, **fallback_kwargs)

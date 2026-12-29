@@ -5,6 +5,8 @@ from collections import defaultdict
 
 import pandas as pd
 
+from ..utils import check_columns_match
+
 
 def to_txt(
     conf, output_dir=None, file_root=None, sep="\t", decoys=False, precision=6
@@ -41,6 +43,11 @@ def to_txt(
     list of str
         The paths to the saved files.
 
+    Raises
+    ------
+    ValueError
+        If the collections being combined have different columns at any level.
+
     """
     try:
         assert not isinstance(conf, str)
@@ -60,6 +67,10 @@ def to_txt(
     for res in conf:
         for level, qval_list in _get_level_data(res, decoys).items():
             results[level] += qval_list
+
+    # Check every level before writing, so a mismatch leaves no partial output.
+    for level, qval_list in results.items():
+        check_columns_match(qval_list, level)
 
     out_files = []
     for level, qval_list in results.items():
