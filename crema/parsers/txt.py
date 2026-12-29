@@ -88,6 +88,11 @@ def read_txt(
     # DataFrame inputs are already fully in memory, so chunk_size is not
     # supported for them — raise an error rather than silently ignoring it.
     if chunk_size is not None:
+        if pairing_file_name is not None:
+            raise ValueError(
+                "pairing_file_name is not supported when chunk_size is set. "
+                "Set chunk_size=None to build a PsmDataset and use peptide pairing."
+            )
         if isinstance(txt_files, pd.DataFrame):
             raise ValueError(
                 "chunk_size is not supported when txt_files is a DataFrame. "
