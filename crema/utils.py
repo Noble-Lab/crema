@@ -29,6 +29,34 @@ def new_column(name, df):
     return new_name
 
 
+def check_columns_match(dfs, label):
+    """Check that a list of DataFrames all have the same column names.
+
+    Column order is ignored, because :py:func:`pandas.concat` aligns columns
+    by name.
+
+    Parameters
+    ----------
+    dfs : list of pandas.DataFrame
+        The DataFrames to compare.
+    label : str
+        A description of the DataFrames, used in the error message.
+
+    Raises
+    ------
+    ValueError
+        If any DataFrame has different columns from the first one.
+    """
+    for idx, df in enumerate(dfs[1:], start=2):
+        diff = set(dfs[0].columns) ^ set(df.columns)
+        if diff:
+            names = ", ".join(sorted(map(str, diff)))
+            raise ValueError(
+                f"Cannot combine {label}: collection {idx} and collection 1 "
+                f"differ in these columns: {names}"
+            )
+
+
 def create_pairing_from_file(pairing_file_name):
     """Parse a single file that explicity pairs target and decoy sequences.
 
