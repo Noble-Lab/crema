@@ -30,9 +30,9 @@ from .confidence import TdcConfidence, DuckdbTdcConfidence, assign_confidence
 from .writers.txt import to_txt
 
 __all__ = [
+    "DuckdbTdcConfidence",
     "PsmDataset",
     "TdcConfidence",
-    "DuckdbTdcConfidence",
     "assign_confidence",
     "read_comet",
     "read_msamanda",
