@@ -28,6 +28,8 @@ from .parsers.mztab import read_mztab
 from .parsers.pepxml import read_pepxml
 from .confidence import TdcConfidence, DuckdbTdcConfidence, assign_confidence
 from .writers.txt import to_txt
+from .writers.parquet import to_parquet
+from .parsers.parquet import read_parquet
 
 __all__ = [
     "DuckdbTdcConfidence",
@@ -39,8 +41,10 @@ __all__ = [
     "read_msfragger",
     "read_msgf",
     "read_mztab",
+    "read_parquet",
     "read_pepxml",
     "read_tide",
     "read_txt",
+    "to_parquet",
     "to_txt",
 ]
