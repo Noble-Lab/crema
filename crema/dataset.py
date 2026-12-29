@@ -3,6 +3,7 @@ peptide-spectrum matches.
 """
 
 import logging
+from typing import ClassVar
 
 from .confidence import TdcConfidence
 from .confidence import MixmaxConfidence
@@ -44,8 +45,9 @@ class PsmDataset:
     copy_data : bool, optional
         If true, a deep copy of the data is created. This uses more memory, but
         is safer because it prevents accidental modification of the underlying
-        data. This argument only has an effect when `pin_files` is a
-        :py:class:`pandas.DataFrame`
+        data. This argument only has an effect when `psms` is a
+        :py:class:`pandas.DataFrame`. Default is ``False`` to minimise memory
+        use; set to ``True`` if you need to protect the original DataFrame.
 
     Attributes
     ----------
@@ -60,7 +62,10 @@ class PsmDataset:
     peptide_pairing : dict
     """
 
-    methods = {"tdc": TdcConfidence, "mixmax": MixmaxConfidence}
+    methods: ClassVar[dict] = {
+        "tdc": TdcConfidence,
+        "mixmax": MixmaxConfidence,
+    }
 
     def __init__(
         self,
@@ -72,7 +77,7 @@ class PsmDataset:
         protein_column,
         protein_delim,
         peptide_pairing=None,
-        copy_data=True,
+        copy_data=False,
     ):
         """Initialize a PsmDataset object."""
         self.score_columns = listify(score_columns)
@@ -83,16 +88,13 @@ class PsmDataset:
         self._protein_delim = protein_delim
         self._peptide_pairing = peptide_pairing
 
-        fields = sum(
-            [
-                self._spectrum_columns,
-                self.score_columns,
-                [self._target_column],
-                [self._peptide_column],
-                [self._protein_column],
-            ],
-            [],
-        )
+        fields = [
+            *self._spectrum_columns,
+            *self.score_columns,
+            self._target_column,
+            self._peptide_column,
+            self._protein_column,
+        ]
         self._data = psms.copy(deep=copy_data).loc[:, fields]
         self._data[target_column] = self._data[target_column].astype(bool)
         self._num_targets = self.targets.sum()
@@ -114,8 +116,12 @@ class PsmDataset:
 
     @property
     def data(self):
-        """The collection of PSMs as a :py:class:`pandas.DataFrame`."""
-        return self._data.copy()
+        """The collection of PSMs as a :py:class:`pandas.DataFrame`.
+
+        Returns the internal DataFrame by reference. Callers that need an
+        independent copy should call ``.data.copy()`` explicitly.
+        """
+        return self._data
 
     @property
     def spectra(self):
@@ -135,7 +141,7 @@ class PsmDataset:
     @property
     def protein_delim(self):
         """The delimiter to split protein IDs as a string."""
-        return self[self._protein_delim]
+        return self._protein_delim
 
     @property
     def scores(self):

@@ -1,6 +1,5 @@
 """A parser for the MSGF+ tab-delimited format"""
 
-import re
 import logging
 
 import pandas as pd
@@ -13,7 +12,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def read_msgf(
-    txt_files, pairing_file_name=None, decoy_prefix="XXX_", copy_data=True
+    txt_files, pairing_file_name=None, decoy_prefix="XXX_", copy_data=False
 ):
     """Read peptide-spectrum matches (PSMs) from MSGF+ tab-delimited files.
 
