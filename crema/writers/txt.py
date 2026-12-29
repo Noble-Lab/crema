@@ -3,6 +3,10 @@
 from pathlib import Path
 from collections import defaultdict
 
+import pandas as pd
+
+from ..utils import check_columns_match
+
 
 def to_txt(
     conf, output_dir=None, file_root=None, sep="\t", decoys=False, precision=6
@@ -39,6 +43,11 @@ def to_txt(
     list of str
         The paths to the saved files.
 
+    Raises
+    ------
+    ValueError
+        If the collections being combined have different columns at any level.
+
     """
     try:
         assert not isinstance(conf, str)
@@ -59,29 +68,16 @@ def to_txt(
         for level, qval_list in _get_level_data(res, decoys).items():
             results[level] += qval_list
 
+    # Check every level before writing, so a mismatch leaves no partial output.
+    for level, qval_list in results.items():
+        check_columns_match(qval_list, level)
+
     out_files = []
     for level, qval_list in results.items():
         out_file = str(file_base) + f".{level}.txt"
-        # Determine the union of all columns in first-seen order so that
-        # appended DataFrames (which may come from different Confidence objects
-        # with different score columns) are always aligned to the same header.
-        seen: dict = {}
-        for df in qval_list:
-            for c in df.columns:
-                seen.setdefault(c, None)
-        all_cols = list(seen)
-
-        first = True
-        for df in qval_list:
-            df.reindex(columns=all_cols).to_csv(
-                out_file,
-                sep=sep,
-                index=False,
-                float_format=f"%.{precision}f",
-                header=first,
-                mode="w" if first else "a",
-            )
-            first = False
+        pd.concat(qval_list).to_csv(
+            out_file, sep=sep, index=False, float_format=f"%.{precision}f"
+        )
         out_files.append(out_file)
 
     return out_files
