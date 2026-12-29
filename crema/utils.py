@@ -112,5 +112,5 @@ def parse_psms_txt(txt_file, cols, skip_line):
             usecols=explicit_cols,
             engine="pyarrow",
         )
-    except (ImportError, ValueError):
+    except (ImportError, KeyError, ValueError):
         return pd.read_csv(txt_file, **fallback_kwargs)
