@@ -267,3 +267,26 @@ def test_parquet_roundtrip_scores_match_txt(parquet_psms, tmp_path):
     pd.testing.assert_series_equal(
         pq_df["x"], tx_df["x"], check_names=False, atol=1e-5
     )
+
+
+def test_to_parquet_mismatched_columns_raises(parquet_psms, tmp_path):
+    """Combining results with different columns must fail without output."""
+    from crema.writers.parquet import to_parquet
+
+    kwargs = dict(
+        score_column="x",
+        desc=True,
+        pep_fdr_type="psm-only",
+    )
+    conf = parquet_psms.assign_confidence(**kwargs)
+    other = parquet_psms.assign_confidence(**kwargs)
+    # Mismatch only a later level: nothing at all should be written.
+    proteins = other.confidence_estimates["proteins"]
+    other.confidence_estimates["proteins"] = proteins.rename(
+        columns={"x": "other score"}
+    )
+
+    with pytest.raises(ValueError, match="other score"):
+        to_parquet((conf, other), output_dir=tmp_path, file_root="mixed")
+
+    assert not list(tmp_path.glob("mixed.*"))

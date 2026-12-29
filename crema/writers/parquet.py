@@ -27,6 +27,11 @@ def to_parquet(conf, output_dir=None, file_root=None, decoys=False):
     -------
     list of str
         Paths to the saved files.
+
+    Raises
+    ------
+    ValueError
+        If the collections being combined have different columns at any level.
     """
     try:
         import pyarrow  # noqa: F401
@@ -38,6 +43,7 @@ def to_parquet(conf, output_dir=None, file_root=None, decoys=False):
 
     from collections import defaultdict
     import pandas as pd
+    from ..utils import check_columns_match
     from ..writers.txt import _get_level_data
 
     if isinstance(conf, str):
@@ -57,6 +63,10 @@ def to_parquet(conf, output_dir=None, file_root=None, decoys=False):
     for res in conf:
         for level, qval_list in _get_level_data(res, decoys).items():
             results[level] += qval_list
+
+    # Check every level before writing, so a mismatch leaves no partial output.
+    for level, qval_list in results.items():
+        check_columns_match(qval_list, level)
 
     out_files = []
     for level, qval_list in results.items():

@@ -192,7 +192,6 @@ def test_to_txt_mismatched_columns_raises(clean_psms, tmp_path):
 
     kwargs = dict(
         score_column="score",
-        method="tdc",
         desc=True,
         pep_fdr_type="psm-only",
     )
@@ -216,7 +215,6 @@ def test_to_txt_reordered_columns_are_aligned(clean_psms, tmp_path):
 
     kwargs = dict(
         score_column="score",
-        method="tdc",
         desc=True,
         pep_fdr_type="psm-only",
     )
