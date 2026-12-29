@@ -81,14 +81,14 @@ Suppose your mzTab file is located at the directory "data/psms.mztab". Simply ru
 
 .. code-block:: bash
 
-   $ crema data/psms.mztab
+   $ crema assign-confidence data/psms.mztab
 
 Alternatively, if your Tide files are located in "data/target_psms.txt" and "data/decoy_psms.txt",
 then you would run the following command:
 
 .. code-block:: bash
 
-   $ crema data/target_psms.txt data/decoy_psms.txt
+   $ crema assign-confidence data/target_psms.txt data/decoy_psms.txt
 
 That's it. The software will run the target-decoy competition FDR estimation method using information from your files
 to calculate confidence estimates for the given data.

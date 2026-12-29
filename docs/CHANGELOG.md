@@ -1,6 +1,10 @@
 # Changelog for crema  
 
 ## [Unreleased]
+### Changed
+- The command line now requires a subcommand: use `crema assign-confidence`
+  where you previously used `crema`
+
 ### Removed
 - Removed mix-max dead code and the `--method` CLI flag
 
